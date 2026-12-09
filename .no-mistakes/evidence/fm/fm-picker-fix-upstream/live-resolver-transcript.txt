@@ -1,0 +1,105 @@
+### S1 incident: ordinary claude 3%, second 98%
+dispatch-resolve:
+  status: clear
+  model: jev-1.13.0   latency_ms: 28   tokens: 1/1
+  rule: rule_1 (Any task.)   confidence: 0.9
+  probabilities: rule_1=0.96 default=0.04
+  note: rule matched
+  candidate: claude:sonnet  provider=claude  account=ordinary  scope=all_models  remaining=3%  spendPriority=-  runway=through_reset  -> not eligible: profile floor all_models below 25%
+  candidate: claude:sonnet  provider=claude  account=/tmp/fm-live.OHD08P/second-claude  scope=all_models  remaining=98%  spendPriority=1.67  runway=through_reset  -> eligible
+  candidate: codex:gpt-5.6-sol  provider=codex  scope=all_models  remaining=40%  spendPriority=-0.85  runway=projected_exhaustion  -> eligible
+  profile: --harness 'claude' --model 'sonnet' --effort 'high' --account '/tmp/fm-live.OHD08P/second-claude'
+exit=0
+server requests: 1
+per-account reads:
+  /tmp/fm-live.OHD08P/home/.claude --provider claude --profile-only --json
+  /tmp/fm-live.OHD08P/second-claude --provider claude --profile-only --json
+
+### S2 every claude account below floor
+dispatch-resolve:
+  status: clear
+  model: jev-1.13.0   latency_ms: 27   tokens: 1/1
+  rule: rule_1 (Any task.)   confidence: 0.9
+  probabilities: rule_1=0.96 default=0.04
+  note: rule matched
+  candidate: claude:sonnet  provider=claude  account=ordinary  scope=all_models  remaining=3%  spendPriority=-  runway=through_reset  -> not eligible: profile floor all_models below 25%
+  candidate: claude:sonnet  provider=claude  account=/tmp/fm-live.OHD08P/second-claude  scope=all_models  remaining=10%  spendPriority=-  runway=through_reset  -> not eligible: profile floor all_models below 25%
+  candidate: codex:gpt-5.6-sol  provider=codex  scope=all_models  remaining=40%  spendPriority=-0.85  runway=projected_exhaustion  -> eligible
+  profile: --harness 'codex' --model 'gpt-5.6-sol'
+exit=0
+server requests: 1
+per-account reads:
+  /tmp/fm-live.OHD08P/home/.claude --provider claude --profile-only --json
+  /tmp/fm-live.OHD08P/second-claude --provider claude --profile-only --json
+
+### S3 second account unmeasurable
+dispatch-resolve:
+  status: clear
+  model: jev-1.13.0   latency_ms: 10   tokens: 1/1
+  rule: rule_1 (Any task.)   confidence: 0.9
+  probabilities: rule_1=0.96 default=0.04
+  note: rule matched
+  note: 1 eligible candidate(s) unranked (claude)
+  candidate: claude:sonnet  provider=claude  account=ordinary  scope=all_models  remaining=60%  spendPriority=0.5  runway=through_reset  -> eligible
+  candidate: claude:sonnet  provider=claude  account=/tmp/fm-live.OHD08P/second-claude  -> eligible, unranked: account /tmp/fm-live.OHD08P/second-claude not measured: quota-axi could not read this account: disclosed uncertainty
+  candidate: codex:gpt-5.6-sol  provider=codex  scope=all_models  remaining=40%  spendPriority=-0.85  runway=projected_exhaustion  -> eligible
+  profile: --harness 'claude' --model 'sonnet' --effort 'high' --account 'ordinary'
+exit=0
+server requests: 1
+per-account reads:
+  /tmp/fm-live.OHD08P/home/.claude --provider claude --profile-only --json
+  /tmp/fm-live.OHD08P/second-claude --provider claude --profile-only --json
+
+### S4 duplicate codex list while rules name codex: refused before send
+error: config/codex-accounts declares the same account twice: /tmp/fm-live.OHD08P/home/config/codex-accounts
+error: declared account list refused (see above)
+exit=2
+server requests: 0
+per-account reads:
+
+### S5 claude-only rules + broken codex list: not blocked
+dispatch-resolve:
+  status: clear
+  model: jev-1.13.0   latency_ms: 12   tokens: 1/1
+  rule: rule_1 (Any task.)   confidence: 0.9
+  probabilities: rule_1=0.96 default=0.04
+  note: rule matched
+  candidate: claude:sonnet  provider=claude  account=ordinary  scope=all_models  remaining=60%  spendPriority=0.5  runway=through_reset  -> eligible
+  candidate: claude:sonnet  provider=claude  account=/tmp/fm-live.OHD08P/second-claude  scope=all_models  remaining=98%  spendPriority=1.67  runway=through_reset  -> eligible
+  profile: --harness 'claude' --model 'sonnet' --effort 'high' --account '/tmp/fm-live.OHD08P/second-claude'
+exit=0
+server requests: 1
+per-account reads:
+  /tmp/fm-live.OHD08P/home/.claude --provider claude --profile-only --json
+  /tmp/fm-live.OHD08P/second-claude --provider claude --profile-only --json
+
+### S6 codex accounts
+dispatch-resolve:
+  status: clear
+  model: jev-1.13.0   latency_ms: 9   tokens: 1/1
+  rule: rule_1 (Any task.)   confidence: 0.9
+  probabilities: rule_1=0.96 default=0.04
+  note: rule matched
+  candidate: claude:sonnet  provider=claude  scope=all_models  remaining=3%  spendPriority=-2.1  runway=projected_exhaustion  -> eligible
+  candidate: codex:gpt-5.6-sol  provider=codex  account=ordinary  scope=all_models  remaining=10%  spendPriority=-  runway=through_reset  -> not eligible: profile floor all_models below 50%
+  candidate: codex:gpt-5.6-sol  provider=codex  account=/tmp/fm-live.OHD08P/second-codex  scope=all_models  remaining=80%  spendPriority=0.9  runway=through_reset  -> eligible
+  profile: --harness 'codex' --model 'gpt-5.6-sol' --account '/tmp/fm-live.OHD08P/second-codex'
+exit=0
+server requests: 1
+per-account reads:
+  /tmp/fm-live.OHD08P/home/.codex --provider codex --profile-only --json
+  /tmp/fm-live.OHD08P/second-codex --provider codex --profile-only --json
+
+### S7 no account lists: unchanged
+dispatch-resolve:
+  status: clear
+  model: jev-1.13.0   latency_ms: 9   tokens: 1/1
+  rule: rule_1 (Any task.)   confidence: 0.9
+  probabilities: rule_1=0.96 default=0.04
+  note: rule matched
+  candidate: claude:sonnet  provider=claude  scope=all_models  remaining=3%  spendPriority=-  runway=projected_exhaustion  -> not eligible: profile floor all_models below 25%
+  candidate: codex:gpt-5.6-sol  provider=codex  scope=all_models  remaining=40%  spendPriority=-0.85  runway=projected_exhaustion  -> eligible
+  profile: --harness 'codex' --model 'gpt-5.6-sol'
+exit=0
+server requests: 1
+per-account reads:
